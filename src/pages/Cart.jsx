@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { errorMessage } from '../api/client.js'
+import { errorMessage, resolveMediaUrl } from '../api/client.js'
 import ErrorBox from '../components/ErrorBox.jsx'
 import Loading from '../components/Loading.jsx'
 import { useCart } from '../context/CartContext.jsx'
@@ -70,9 +70,12 @@ export default function Cart() {
             className="flex gap-4 rounded-lg border border-gray-200 bg-white p-3"
           >
             <img
-              src={item.imageUrl || 'https://placehold.co/600x400?text=No+image'}
+              src={resolveMediaUrl(
+                item.imageUrl || item.image,
+                'https://placehold.co/600x400?text=No+image',
+              )}
               alt={item.name}
-              className="h-24 w-24 rounded-md object-cover"
+              className="h-24 w-24 rounded-md bg-gray-50 object-contain"
             />
             <div className="min-w-0 flex-1">
               <Link

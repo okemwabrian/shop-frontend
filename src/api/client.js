@@ -2,8 +2,19 @@ import axios from 'axios'
 import demoAdapter from './demoAdapter.js'
 
 export const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
-const apiBaseUrl =
-  import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL
+export const apiBaseUrl =
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  'http://localhost:8080'
+
+export function resolveMediaUrl(url, fallback = '') {
+  if (!url) return fallback
+  if (url.startsWith('/uploads/')) {
+    const base = apiBaseUrl.replace(/\/+$/, '')
+    return base ? `${base}${url}` : url
+  }
+  return url
+}
 
 const api = axios.create({
   baseURL: apiBaseUrl,

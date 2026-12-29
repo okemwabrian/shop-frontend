@@ -19,6 +19,7 @@ import Tickets from './pages/Tickets.jsx'
 import Wishlist from './pages/Wishlist.jsx'
 import AdminChat from './pages/admin/AdminChat.jsx'
 import AdminCategories from './pages/admin/AdminCategories.jsx'
+import AdminFlashSales from './pages/admin/AdminFlashSales.jsx'
 import AdminLayout from './pages/admin/AdminLayout.jsx'
 import AdminOrders from './pages/admin/AdminOrders.jsx'
 import AdminProducts from './pages/admin/AdminProducts.jsx'
@@ -59,6 +60,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="products" element={adminOnly(<AdminProducts />)} />
           <Route path="categories" element={adminOnly(<AdminCategories />)} />
+          <Route path="flash-sales" element={adminOnly(<AdminFlashSales />)} />
           <Route path="orders" element={adminOnly(<AdminOrders />)} />
           <Route path="tickets" element={<AdminTickets />} />
           <Route path="chat" element={<AdminChat />} />

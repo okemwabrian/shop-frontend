@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { errorMessage } from '../api/client.js'
+import { errorMessage, resolveMediaUrl } from '../api/client.js'
 import { getProduct, getShareLink } from '../api/shop.js'
 import ErrorBox from '../components/ErrorBox.jsx'
 import Loading from '../components/Loading.jsx'
@@ -10,6 +10,23 @@ import { useCart } from '../context/CartContext.jsx'
 import { useWishlist } from '../context/WishlistContext.jsx'
 import { money } from '../utils/format.js'
 import { openInNewTab } from '../utils/links.js'
+import { getProductDiscount } from '../utils/productPricing.js'
+
+function formatCountdown(endsAt) {
+  if (!endsAt) return null
+  const remaining = new Date(endsAt).getTime() - Date.now()
+  if (!Number.isFinite(remaining)) return null
+  if (remaining <= 0) return '00:00:00'
+
+  const seconds = Math.floor(remaining / 1000)
+  const days = Math.floor(seconds / 86400)
+  const hours = Math.floor((seconds % 86400) / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const rest = seconds % 60
+  const pad = (value) => String(value).padStart(2, '0')
+  const clock = `${pad(hours)}:${pad(minutes)}:${pad(rest)}`
+  return days ? `${days}d ${clock}` : clock
+}
 
 export default function ProductDetails() {
   const { id } = useParams()
@@ -25,6 +42,7 @@ export default function ProductDetails() {
   const [actionError, setActionError] = useState('')
   const [adding, setAdding] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [, setSaleTick] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -51,6 +69,12 @@ export default function ProductDetails() {
       active = false
     }
   }, [id])
+
+  useEffect(() => {
+    if (!product?.flashSaleEndsAt) return undefined
+    const timer = setInterval(() => setSaleTick((tick) => tick + 1), 1000)
+    return () => clearInterval(timer)
+  }, [product?.flashSaleEndsAt])
 
   async function addToCart() {
     if (!user) {
@@ -102,14 +126,29 @@ export default function ProductDetails() {
 
   const stock = Number(product.stock) || 0
   const soldOut = stock === 0
+  const imageUrl = resolveMediaUrl(
+    product.imageUrl || product.image,
+    'https://placehold.co/600x400?text=No+image',
+  )
+  const sale = getProductDiscount(product)
+  const saleCountdown = sale
+    ? formatCountdown(product.flashSaleEndsAt)
+    : null
 
   return (
     <div className="grid gap-8 md:grid-cols-2">
-      <img
-        src={product.imageUrl || 'https://placehold.co/600x400?text=No+image'}
-        alt={product.name}
-        className="w-full rounded-xl border border-gray-200 bg-white object-cover"
-      />
+      <div className="relative">
+        <img
+          src={imageUrl}
+          alt={product.name}
+          className="h-80 w-full rounded-xl border border-gray-200 bg-white object-contain"
+        />
+        {sale && (
+          <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-sm font-extrabold text-white shadow-sm">
+            -{sale.discountPercent}%
+          </span>
+        )}
+      </div>
       <div>
         <Link to="/products" className="text-sm text-orange-600">
           Back to shop
@@ -118,9 +157,28 @@ export default function ProductDetails() {
         <p className="text-gray-500">
           {[product.brand, product.categoryName].filter(Boolean).join(' - ')}
         </p>
-        <p className="mt-4 text-3xl font-bold text-orange-600">
-          {money(product.price)}
-        </p>
+        <div className="mt-4 flex flex-wrap items-baseline gap-3">
+          <p className="text-3xl font-bold text-orange-600">
+            {money(sale?.salePrice ?? product.price)}
+          </p>
+          {sale && (
+            <p className="text-lg text-gray-400 line-through">
+              {money(sale.originalPrice)}
+            </p>
+          )}
+        </div>
+        {sale && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
+            <p>Save {money(sale.savings)}</p>
+            {saleCountdown && (
+              <p>
+                {saleCountdown === '00:00:00'
+                  ? 'Sale ended'
+                  : `Sale ends in ${saleCountdown}`}
+              </p>
+            )}
+          </div>
+        )}
         <p className={`mt-1 text-sm ${soldOut ? 'text-red-600' : 'text-green-700'}`}>
           {soldOut ? 'Out of stock' : `${stock} in stock`}
         </p>

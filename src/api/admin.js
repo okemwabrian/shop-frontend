@@ -30,3 +30,14 @@ export const getConversations = () =>
   api.get('/api/admin/chat/conversations').then(data)
 export const getConversation = (customerId) =>
   api.get(`/api/admin/chat/${customerId}`).then(data)
+
+export const getAdminFlashSales = () =>
+  api.get('/api/admin/flash-sales').then(data)
+export const createFlashSale = (formData) =>
+  api.post('/api/admin/flash-sales', formData).then(data)
+export const updateFlashSale = (id, formData) =>
+  api.put(`/api/admin/flash-sales/${id}`, formData).then(data)
+export const deleteFlashSale = (id) =>
+  api.delete(`/api/admin/flash-sales/${id}`).then(data)
+export const toggleFlashSale = (id) =>
+  api.patch(`/api/admin/flash-sales/${id}/toggle`).then(data)

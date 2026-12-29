@@ -69,3 +69,6 @@ export const deleteNotification = (id) =>
 export const getChatHistory = () => api.get('/api/chat/history').then(data)
 export const googleLogin = (idToken) =>
   api.post('/api/auth/google', { idToken }).then(data)
+
+export const getActiveFlashSales = () =>
+  api.get('/api/flash-sales/active').then(data)

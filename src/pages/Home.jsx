@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client.js'
 import { getCategories, getProducts } from '../api/shop.js'
 import ErrorBox from '../components/ErrorBox.jsx'
+import FlashSaleSection from '../components/FlashSaleSection.jsx'
 import Loading from '../components/Loading.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import RecentlyViewed from '../components/RecentlyViewed.jsx'
@@ -43,6 +44,8 @@ export default function Home() {
           Shop now
         </Link>
       </section>
+
+      <FlashSaleSection />
 
       <section>
         <h2 className="mb-3 text-xl font-bold">Shop by category</h2>

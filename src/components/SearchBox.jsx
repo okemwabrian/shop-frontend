@@ -5,7 +5,7 @@ import { getCategories, getSuggestions } from '../api/shop.js'
 import { useDebounce } from '../hooks/useDebounce.js'
 
 const empty = { products: [], categories: [] }
-const item = 'block w-full px-3 py-2 text-left hover:bg-gray-50'
+const item = 'block w-full px-3 py-2 text-left transition hover:bg-gray-50'
 
 export default function SearchBox() {
   const [q, setQ] = useState('')
@@ -118,19 +118,23 @@ export default function SearchBox() {
           aria-label="Search products"
           aria-expanded={showList}
           aria-controls="search-suggestions"
-          className="w-full rounded-l-md border border-gray-300 px-3 py-1.5 text-sm"
+          className="h-10 w-full rounded-l-xl border border-gray-300 bg-gray-50 px-4 text-sm outline-none transition focus:border-orange-400 focus:bg-white focus:ring-2 focus:ring-orange-100"
         />
         <button
           type="submit"
-          className="rounded-r-md bg-orange-600 px-4 text-sm text-white"
+          className="inline-flex h-10 items-center gap-2 rounded-r-xl bg-orange-600 px-4 text-sm font-semibold text-white transition hover:bg-orange-700"
         >
-          Search
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <span>Search</span>
         </button>
       </form>
       {showList && (hasResults || suggestionError || categoryError) && (
         <div
           id="search-suggestions"
-          className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-gray-200 bg-white text-sm shadow-lg"
+          className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-gray-200 bg-white text-sm shadow-xl"
         >
           {suggestionError && (
             <p role="alert" className="px-3 py-2 text-red-700">

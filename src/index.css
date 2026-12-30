@@ -7,8 +7,8 @@
     box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), 0 0 14px 2px rgba(220, 38, 38, 0.65);
   }
   50% {
-    opacity: 0.48;
-    transform: scale(1.07);
+    opacity: 0.78;
+    transform: scale(1.04);
     box-shadow: 0 0 0 5px rgba(244, 63, 94, 0), 0 0 22px 4px rgba(244, 63, 94, 0.9);
   }
 }
@@ -30,7 +30,7 @@
     box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.75), 0 0 12px 2px rgba(249, 115, 22, 0.5);
   }
   50% {
-    transform: scale(1.08);
+    transform: scale(1.04);
     box-shadow: 0 0 0 6px rgba(249, 115, 22, 0), 0 0 22px 5px rgba(234, 88, 12, 0.85);
   }
 }
@@ -90,21 +90,21 @@
 }
 
 .flash-badge-blink-red {
-  animation: flash-blink-red-badge 1s ease-in-out infinite;
+  animation: flash-blink-red-badge 1.8s ease-in-out infinite;
 }
 
 .flash-card-blink-red {
   border-width: 2px;
-  animation: flash-blink-red-card 1s ease-in-out infinite;
+  animation: flash-blink-red-card 1.8s ease-in-out infinite;
 }
 
 .flash-badge-pulse-orange {
-  animation: flash-pulse-orange-badge 1.2s ease-in-out infinite;
+  animation: flash-pulse-orange-badge 2s ease-in-out infinite;
 }
 
 .flash-card-pulse-orange {
   border-width: 2px;
-  animation: flash-pulse-orange-card 1.2s ease-in-out infinite;
+  animation: flash-pulse-orange-card 2s ease-in-out infinite;
 }
 
 .flash-bolt-bounce {
@@ -113,14 +113,255 @@
 }
 
 .flash-badge-glow-gold {
-  animation: flash-glow-gold-badge 1.4s ease-in-out infinite;
+  animation: flash-glow-gold-badge 2.2s ease-in-out infinite;
 }
 
 .flash-card-glow-gold {
   border-width: 2px;
-  animation: flash-glow-gold-card 1.4s ease-in-out infinite;
+  animation: flash-glow-gold-card 2.2s ease-in-out infinite;
 }
 
 .flash-shimmer-sweep {
-  animation: flash-shimmer 2.1s ease-in-out infinite;
+  animation: flash-shimmer 3s ease-in-out infinite;
+}
+
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(112deg, #c2410c 0%, #ea580c 56%, #f59e0b 100%);
+  box-shadow: 0 18px 40px -28px rgba(194, 65, 12, 0.8);
+}
+
+.home-hero::after {
+  position: absolute;
+  top: -7rem;
+  right: -3rem;
+  width: 24rem;
+  height: 24rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 68%);
+  content: "";
+  pointer-events: none;
+}
+
+.sale-card-pulse {
+  animation: deal-card-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes deal-card-glow {
+  0%, 100% {
+    border-color: #fed7aa;
+    box-shadow: 0 3px 14px -12px rgba(234, 88, 12, 0.4);
+  }
+  50% {
+    border-color: #fb923c;
+    box-shadow: 0 8px 22px -15px rgba(234, 88, 12, 0.75);
+  }
+}
+
+.site-header {
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.site-footer {
+  box-shadow: 0 -12px 35px -34px rgba(15, 23, 42, 0.4);
+}
+
+.brand-logo {
+  border-radius: 0.65rem;
+  background-color: #fff;
+  padding: 0.2rem 0.4rem;
+}
+
+.flash-sale-section {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 52%, #fff1f2 100%);
+}
+
+.admin-sidebar {
+  box-shadow: 0 10px 30px -26px rgba(15, 23, 42, 0.45);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background-color: #0b1220;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: #151e2e;
+}
+
+html[data-theme="dark"] .bg-gray-50 {
+  background-color: #0f1726;
+}
+
+html[data-theme="dark"] .bg-gray-100 {
+  background-color: #1e293b;
+}
+
+html[data-theme="dark"] .bg-gray-200 {
+  background-color: #334155;
+}
+
+html[data-theme="dark"] .bg-gray-900 {
+  background-color: #030712;
+}
+
+html[data-theme="dark"] .bg-orange-50 {
+  background-color: #352316;
+}
+
+html[data-theme="dark"] .bg-orange-100 {
+  background-color: #432817;
+}
+
+html[data-theme="dark"] .bg-red-50 {
+  background-color: #351a22;
+}
+
+html[data-theme="dark"] .bg-red-100 {
+  background-color: #451d2b;
+}
+
+html[data-theme="dark"] .bg-amber-50 {
+  background-color: #352b16;
+}
+
+html[data-theme="dark"] .bg-amber-100 {
+  background-color: #443517;
+}
+
+html[data-theme="dark"] .bg-green-50 {
+  background-color: #172c24;
+}
+
+html[data-theme="dark"] .bg-blue-50 {
+  background-color: #17273c;
+}
+
+html[data-theme="dark"] .bg-purple-50 {
+  background-color: #281d3a;
+}
+
+html[data-theme="dark"] .text-gray-900 {
+  color: #f1f5f9;
+}
+
+html[data-theme="dark"] .text-gray-800 {
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] .text-gray-700 {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .text-gray-600 {
+  color: #b6c2d1;
+}
+
+html[data-theme="dark"] .text-gray-500 {
+  color: #9aa9bc;
+}
+
+html[data-theme="dark"] .text-gray-400 {
+  color: #8795a8;
+}
+
+html[data-theme="dark"] .text-orange-700,
+html[data-theme="dark"] .text-orange-800 {
+  color: #fdba74;
+}
+
+html[data-theme="dark"] .text-red-700 {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .text-green-700 {
+  color: #86efac;
+}
+
+html[data-theme="dark"] .text-blue-700 {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .text-purple-700 {
+  color: #d8b4fe;
+}
+
+html[data-theme="dark"] .border-gray-100,
+html[data-theme="dark"] .border-gray-200,
+html[data-theme="dark"] .border-gray-300 {
+  border-color: #334155;
+}
+
+html[data-theme="dark"] .border-orange-100,
+html[data-theme="dark"] .border-orange-200 {
+  border-color: #7c3b1c;
+}
+
+html[data-theme="dark"] .border-red-200 {
+  border-color: #7f293a;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  border-color: #475569;
+  background-color: #111827;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8290a3;
+}
+
+html[data-theme="dark"] .site-header {
+  border-color: #263246;
+  background-color: rgba(15, 23, 38, 0.94);
+}
+
+html[data-theme="dark"] .site-footer {
+  border-color: #263246;
+  background-color: #101827;
+}
+
+html[data-theme="dark"] .flash-sale-section {
+  border-color: #7c3b1c;
+  background: linear-gradient(135deg, #211a18 0%, #151e2e 52%, #24181f 100%);
+}
+
+html[data-theme="dark"] .home-hero {
+  background: linear-gradient(112deg, #9a3412 0%, #c2410c 56%, #b45309 100%);
+}
+
+html[data-theme="dark"] .admin-sidebar {
+  border-color: #334155;
+  background-color: #151e2e;
+}
+
+.theme-toggle:focus-visible,
+.site-header a:focus-visible,
+.site-header button:focus-visible {
+  outline: 2px solid #f97316;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-badge-blink-red,
+  .flash-card-blink-red,
+  .flash-badge-pulse-orange,
+  .flash-card-pulse-orange,
+  .flash-badge-glow-gold,
+  .flash-card-glow-gold,
+  .flash-shimmer-sweep,
+  .flash-bolt-bounce,
+  .sale-card-pulse,
+  .animate-ping {
+    animation: none;
+  }
 }

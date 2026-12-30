@@ -35,7 +35,7 @@ export default function FlashSaleSection() {
   return (
     <section
       aria-label="Flash Sales"
-      className="rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-red-50/60 p-5 sm:p-6"
+      className="flash-sale-section rounded-2xl border border-orange-200 p-5 shadow-sm sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
@@ -60,9 +60,11 @@ export default function FlashSaleSection() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flash-sale-track -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {sales.map((sale) => (
-          <FlashSaleCard key={sale.id} sale={sale} />
+          <div key={sale.id} className="w-72 shrink-0 snap-start sm:w-auto">
+            <FlashSaleCard sale={sale} />
+          </div>
         ))}
       </div>
     </section>

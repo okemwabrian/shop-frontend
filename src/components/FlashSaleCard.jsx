@@ -102,7 +102,7 @@ export default function FlashSaleCard({ sale }) {
 
   return (
     <article
-      className={`group relative flex flex-col overflow-hidden rounded-xl border bg-white transition hover:-translate-y-0.5 ${style.card}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl ${style.card}`}
     >
       <div className="relative h-44 w-full overflow-hidden bg-gray-100">
         <img

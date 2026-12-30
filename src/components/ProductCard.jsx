@@ -9,7 +9,7 @@ import { money } from '../utils/format.js'
 import { getProductDiscount } from '../utils/productPricing.js'
 
 const cardClass =
-  'group relative overflow-hidden rounded-lg border border-gray-200 bg-white hover:shadow-md'
+  'group relative overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg'
 const heartClass =
   'absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg shadow-md'
 
@@ -62,7 +62,7 @@ export default function ProductCard({ product }) {
   }
 
   return (
-    <div className={cardClass}>
+    <div className={`${cardClass} ${sale ? 'sale-card-pulse' : ''}`}>
       <div className="relative">
         <Link to={`/products/${product.id}`} className="block">
           <div className="relative">

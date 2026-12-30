@@ -30,17 +30,24 @@ export default function Home() {
 
   return (
     <div className="space-y-10">
-      <section className="rounded-xl bg-orange-600 p-8 text-white">
-        <h1 className="text-3xl font-bold">Everything you need, delivered</h1>
-        <p className="mt-2 max-w-xl text-orange-50">
-          Phones, TVs, appliances, fashion, gaming and more at great prices.
-        </p>
-        <Link
-          to="/products"
-          className="mt-4 inline-block rounded-md bg-white px-5 py-2 font-semibold text-orange-600"
-        >
-          Shop now
-        </Link>
+      <section className="home-hero rounded-3xl p-7 text-white sm:p-10">
+        <div className="relative z-10">
+          <p className="mb-3 inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-orange-50">
+            YOUR EVERYDAY MARKETPLACE
+          </p>
+          <h1 className="max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Everything you need, delivered
+          </h1>
+          <p className="mt-3 max-w-xl leading-6 text-orange-50">
+            Phones, TVs, appliances, fashion, gaming and more at great prices.
+          </p>
+          <Link
+            to="/products"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-bold text-orange-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-orange-50"
+          >
+            Shop now <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
       </section>
 
       <FlashSaleSection />

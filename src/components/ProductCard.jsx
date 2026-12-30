@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { resolveMediaUrl } from '../api/client.js'
+import QuickAdd from './QuickAdd.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useWishlist } from '../context/WishlistContext.jsx'
 import { money } from '../utils/format.js'
@@ -12,18 +13,36 @@ const cardClass =
 const heartClass =
   'absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg shadow-md'
 
+function formatCountdown(endsAt) {
+  if (!endsAt) return null
+  const remaining = new Date(endsAt).getTime() - Date.now()
+  if (!Number.isFinite(remaining)) return null
+  const seconds = Math.max(0, Math.floor(remaining / 1000))
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`
+}
+
 export default function ProductCard({ product }) {
   const { user } = useAuth()
   const { has, toggle } = useWishlist()
   const navigate = useNavigate()
   const location = useLocation()
   const [busy, setBusy] = useState(false)
+  const [, setTick] = useState(0)
   const wished = has(product.id)
   const imageUrl = resolveMediaUrl(
     product.imageUrl || product.image,
     'https://placehold.co/600x400?text=No+image',
   )
   const sale = getProductDiscount(product)
+  const hasSale = Boolean(sale)
+  const saleCountdown = sale ? formatCountdown(product.flashSaleEndsAt) : null
+
+  useEffect(() => {
+    if (!hasSale || !product.flashSaleEndsAt) return undefined
+    const timer = setInterval(() => setTick((tick) => tick + 1), 1000)
+    return () => clearInterval(timer)
+  }, [hasSale, product.flashSaleEndsAt])
 
   async function onHeart() {
     if (!user) {
@@ -44,35 +63,50 @@ export default function ProductCard({ product }) {
 
   return (
     <div className={cardClass}>
+      <div className="relative">
+        <Link to={`/products/${product.id}`} className="block">
+          <div className="relative">
+            <img
+              src={imageUrl}
+              alt={product.name}
+              className="h-44 w-full bg-gray-50 object-contain"
+            />
+            {sale && (
+              <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-xs font-extrabold text-white shadow-sm">
+                {sale.discountPercent}% off
+              </span>
+            )}
+          </div>
+        </Link>
+        <QuickAdd
+          product={product}
+          className="absolute bottom-2 right-2 z-10"
+        />
+      </div>
       <Link to={`/products/${product.id}`} className="block">
-        <div className="relative">
-          <img
-            src={imageUrl}
-            alt={product.name}
-            className="h-40 w-full bg-gray-50 object-contain"
-          />
-          {sale && (
-            <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2.5 py-1 text-xs font-extrabold text-white shadow-sm">
-              -{sale.discountPercent}%
-            </span>
-          )}
-        </div>
         <div className="p-3">
+          {sale && (
+            <p className="mb-1 text-xs font-semibold text-red-600">
+              {saleCountdown && saleCountdown !== '00:00:00'
+                ? `Ends in ${saleCountdown}`
+                : 'Limited time deal'}
+            </p>
+          )}
           <p className="truncate text-sm font-medium group-hover:text-orange-600">
             {product.name}
           </p>
-          <p className="text-xs text-gray-500">{product.brand}</p>
+          <p className="mt-0.5 text-xs text-gray-500">{product.brand || ' '}</p>
           <div className="mt-1 flex flex-wrap items-baseline gap-2">
             <p className="font-bold text-orange-600">
               {money(sale?.salePrice ?? product.price)}
             </p>
             {sale && (
-              <p className="text-xs text-gray-400 line-through">
-                {money(sale.originalPrice)}
+              <p className="text-xs text-gray-500">
+                List: <span className="line-through">{money(sale.originalPrice)}</span>
               </p>
             )}
           </div>
-          {product.stock === 0 && (
+          {Number(product.stock) === 0 && (
             <p className="text-xs text-red-600">Out of stock</p>
           )}
         </div>

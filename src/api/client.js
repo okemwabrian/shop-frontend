@@ -40,9 +40,29 @@ api.interceptors.response.use(
 )
 
 export function errorMessage(error) {
+  const response = error?.response
   const data = error?.response?.data
-  if (data?.fieldErrors) return Object.values(data.fieldErrors)[0]
-  return data?.message || 'Something went wrong. Is the backend running?'
+  const message =
+    (data?.fieldErrors && Object.values(data.fieldErrors)[0]) ||
+    (typeof data === 'string' && data.trim()) ||
+    data?.message ||
+    data?.detail ||
+    response?.statusText
+
+  if (response) {
+    if (message) {
+      return response.status
+        ? `Request failed (${response.status}): ${message}`
+        : `Request failed: ${message}`
+    }
+    const statusLabel = [response.status, response.statusText]
+      .filter(Boolean)
+      .join(' ')
+    return statusLabel ? `Request failed (${statusLabel})` : 'The request failed.'
+  }
+
+  if (error?.isAxiosError) return 'Cannot reach backend server'
+  return error?.message || 'Something went wrong.'
 }
 
 export default api

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { resolveMediaUrl } from '../api/client.js'
+import QuickAdd from './QuickAdd.jsx'
 import { money } from '../utils/format.js'
 
 const FALLBACK_IMAGE = 'https://placehold.co/600x400/fff7ed/ea580c?text=Flash+Sale'
@@ -112,6 +113,16 @@ export default function FlashSaleCard({ sale }) {
           }}
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
         />
+        {sale.productId && (
+          <QuickAdd
+            product={{
+              id: sale.productId,
+              name: sale.title,
+              stock: sale.stock,
+            }}
+            className="absolute bottom-2 right-2 z-10"
+          />
+        )}
 
         {/* Subtle shimmer sweep */}
         <div

@@ -22,6 +22,7 @@ import { money } from '../../utils/format.js'
 
 const inputClass =
   'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none'
+const MAX_PRODUCT_IMAGES = 15
 const blank = {
   name: '',
   description: '',
@@ -30,6 +31,24 @@ const blank = {
   brand: '',
   imageUrl: '',
   categoryId: '',
+}
+
+function productImageEntries(product) {
+  const entries = []
+  const add = (entry) => {
+    const url =
+      typeof entry === 'string'
+        ? entry
+        : entry?.imageUrl || entry?.url || entry?.src
+    if (url && !entries.some((image) => image.url === url)) {
+      entries.push({ id: `saved-${entries.length}-${url}`, url })
+    }
+  }
+
+  add(product.imageUrl || product.image || product.primaryImageUrl)
+  const additional = product.images || product.imageUrls || []
+  if (Array.isArray(additional)) additional.forEach(add)
+  return entries.slice(0, MAX_PRODUCT_IMAGES)
 }
 
 export default function AdminProducts() {
@@ -42,23 +61,31 @@ export default function AdminProducts() {
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [form, setForm] = useState({ ...blank })
   const [imageSource, setImageSource] = useState('upload')
-  const [imageFile, setImageFile] = useState(null)
-  const [imagePreviewUrl, setImagePreviewUrl] = useState('')
-  const [imagePreviewError, setImagePreviewError] = useState(false)
+  const [imageEntries, setImageEntries] = useState([])
+  const imageEntriesRef = useRef([])
+  const [primaryImageId, setPrimaryImageId] = useState('')
+  const [imageUrlDraft, setImageUrlDraft] = useState('')
   const [isDragging, setIsDragging] = useState(false)
   const [formError, setFormError] = useState('')
 
-  const previewUrl = imageFile
-    ? imagePreviewUrl
-    : resolveMediaUrl(form.imageUrl, '')
-
   useEffect(() => {
     return () => {
-      if (imagePreviewUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(imagePreviewUrl)
-      }
+      imageEntriesRef.current.forEach((image) => {
+        if (image.file) URL.revokeObjectURL(image.previewUrl)
+      })
     }
-  }, [imagePreviewUrl])
+  }, [])
+
+  function replaceImageEntries(entries) {
+    const retainedIds = new Set(entries.map((image) => image.id))
+    imageEntriesRef.current.forEach((image) => {
+      if (image.file && !retainedIds.has(image.id)) {
+        URL.revokeObjectURL(image.previewUrl)
+      }
+    })
+    imageEntriesRef.current = entries
+    setImageEntries(entries)
+  }
 
   const products = useQuery({
     queryKey: ['admin-products', q, page],
@@ -123,10 +150,11 @@ export default function AdminProducts() {
           }
         : { ...blank },
     )
+    const entries = product ? productImageEntries(product) : []
+    replaceImageEntries(entries)
+    setPrimaryImageId(entries[0]?.id || '')
+    setImageUrlDraft('')
     setImageSource('upload')
-    setImageFile(null)
-    setImagePreviewUrl('')
-    setImagePreviewError(false)
     setFormError('')
   }
 
@@ -140,10 +168,22 @@ export default function AdminProducts() {
     formData.append('stock', String(Number(form.stock)))
     formData.append('brand', form.brand.trim())
     formData.append('categoryId', String(Number(form.categoryId)))
-    if (imageFile) {
-      formData.append('image', imageFile)
-    } else {
-      formData.append('imageUrl', form.imageUrl.trim())
+    const primaryImage =
+      imageEntries.find((image) => image.id === primaryImageId) || imageEntries[0]
+    const primaryIndex = Math.max(
+      0,
+      imageEntries.findIndex((image) => image.id === primaryImage?.id),
+    )
+    formData.append('imageUrl', primaryImage?.url || '')
+    imageEntries
+      .filter((image) => image.url)
+      .forEach((image) => formData.append('imageUrls', image.url))
+    formData.append('primaryImageIndex', String(primaryIndex))
+    imageEntries
+      .filter((image) => image.file)
+      .forEach((image) => formData.append('images', image.file))
+    if (primaryImage?.file) {
+      formData.append('image', primaryImage.file)
     }
     save.mutate({ id: editing?.id, formData })
   }
@@ -151,37 +191,102 @@ export default function AdminProducts() {
   function closeForm() {
     setEditing(null)
     setForm({ ...blank })
+    replaceImageEntries([])
+    setPrimaryImageId('')
+    setImageUrlDraft('')
     setImageSource('upload')
-    setImageFile(null)
-    setImagePreviewUrl('')
-    setImagePreviewError(false)
     setFormError('')
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  function handleFileSelect(file) {
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
-      setFormError('Please select a valid image file.')
+  function handleFileSelect(files) {
+    const selectedFiles = Array.from(files || [])
+    if (selectedFiles.length === 0) return
+    const validFiles = selectedFiles.filter((file) => file.type.startsWith('image/'))
+    if (validFiles.length !== selectedFiles.length) {
+      setFormError('Please select valid image files only.')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+    const available = MAX_PRODUCT_IMAGES - imageEntriesRef.current.length
+    if (available <= 0) {
+      setFormError(`A product can have up to ${MAX_PRODUCT_IMAGES} images.`)
       if (fileInputRef.current) fileInputRef.current.value = ''
       return
     }
-    setImageFile(file)
-    setImagePreviewUrl(URL.createObjectURL(file))
-    setImagePreviewError(false)
+    const accepted = validFiles.slice(0, available).map((file) => ({
+      id: `upload-${crypto.randomUUID()}`,
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }))
+    const next = [...imageEntriesRef.current, ...accepted]
+    replaceImageEntries(next)
+    if (!primaryImageId && accepted[0]) setPrimaryImageId(accepted[0].id)
+    if (validFiles.length > available) {
+      setFormError(`Only ${available} more image${available === 1 ? '' : 's'} can be added (maximum ${MAX_PRODUCT_IMAGES}).`)
+    } else if (validFiles.length === selectedFiles.length) {
+      setFormError('')
+    }
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  function addImageUrls() {
+    const urls = imageUrlDraft
+      .split(/\r?\n/)
+      .map((url) => url.trim())
+      .filter(Boolean)
+    if (!urls.length) return
+    const invalid = urls.filter(
+      (url) => !/^https?:\/\//i.test(url) && !url.startsWith('/uploads/'),
+    )
+    if (invalid.length) {
+      setFormError('Enter image URLs beginning with https:// or /uploads/.')
+      return
+    }
+    const existing = new Set(
+      imageEntriesRef.current.map((image) => image.url).filter(Boolean),
+    )
+    const uniqueUrls = urls.filter((url) => {
+      if (existing.has(url)) return false
+      existing.add(url)
+      return true
+    })
+    const available = MAX_PRODUCT_IMAGES - imageEntriesRef.current.length
+    if (uniqueUrls.length > available) {
+      setFormError(`Only ${available} more image${available === 1 ? '' : 's'} can be added (maximum ${MAX_PRODUCT_IMAGES}).`)
+    } else {
+      setFormError('')
+    }
+    const added = uniqueUrls.slice(0, Math.max(0, available)).map((url) => ({
+      id: `url-${crypto.randomUUID()}`,
+      url,
+    }))
+    const next = [...imageEntriesRef.current, ...added]
+    replaceImageEntries(next)
+    if (!primaryImageId && added[0]) setPrimaryImageId(added[0].id)
+    setImageUrlDraft('')
+  }
+
+  function removeImage(id) {
+    const next = imageEntriesRef.current.filter((image) => image.id !== id)
+    replaceImageEntries(next)
+    if (primaryImageId === id) setPrimaryImageId(next[0]?.id || '')
+    setFormError('')
+  }
+
+  function setPrimary(id) {
+    setPrimaryImageId(id)
     setFormError('')
   }
 
   function handleDrop(event) {
     event.preventDefault()
     setIsDragging(false)
-    handleFileSelect(event.dataTransfer?.files?.[0])
+    handleFileSelect(event.dataTransfer?.files)
   }
 
   function setField(key) {
     return (event) => {
       setFormError('')
-      if (key === 'imageUrl') setImagePreviewError(false)
       setForm((current) => ({ ...current, [key]: event.target.value }))
     }
   }
@@ -286,14 +391,18 @@ export default function AdminProducts() {
             ))}
           </select>
           <section className="space-y-3 rounded-lg border border-gray-200 p-3 sm:col-span-2">
-            <h3 className="text-sm font-semibold text-gray-800">Image</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-gray-800">Product images</h3>
+              <span className="text-xs font-semibold text-gray-600">
+                {imageEntries.length} / {MAX_PRODUCT_IMAGES} images
+              </span>
+            </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 aria-pressed={imageSource === 'upload'}
                 onClick={() => {
                   setImageSource('upload')
-                  setImagePreviewError(false)
                 }}
                 className={`rounded-md px-3 py-2 text-sm ${
                   imageSource === 'upload'
@@ -308,10 +417,6 @@ export default function AdminProducts() {
                 aria-pressed={imageSource === 'url'}
                 onClick={() => {
                   setImageSource('url')
-                  setImageFile(null)
-                  setImagePreviewUrl('')
-                  setImagePreviewError(false)
-                  if (fileInputRef.current) fileInputRef.current.value = ''
                 }}
                 className={`rounded-md px-3 py-2 text-sm ${
                   imageSource === 'url'
@@ -336,61 +441,98 @@ export default function AdminProducts() {
                     : 'border-gray-300 bg-gray-50'
                 }`}
               >
-                {previewUrl && !imagePreviewError ? (
-                  <img
-                    src={previewUrl}
-                    alt="Product image preview"
-                    onError={() => setImagePreviewError(true)}
-                    className="mx-auto h-40 w-full rounded-md object-contain"
-                  />
-                ) : (
-                  <p className="py-5 text-sm text-gray-500">
-                    {imagePreviewError
-                      ? 'Image preview unavailable'
-                      : 'Drop an image here or choose a file'}
-                  </p>
-                )}
+                <p className="py-3 text-sm text-gray-500">
+                  Drop multiple images here or choose files to upload.
+                </p>
                 <label
                   htmlFor="admin-product-image-file"
                   className="mt-2 inline-block cursor-pointer text-sm font-medium text-orange-600 hover:text-orange-700"
                 >
-                  {imageFile ? 'Choose a different image' : 'Browse files'}
+                  Browse images
                 </label>
                 <input
                   ref={fileInputRef}
                   id="admin-product-image-file"
                   type="file"
                   accept="image/*"
+                  multiple
                   className="sr-only"
                   onChange={(event) =>
-                    handleFileSelect(event.target.files?.[0])
+                    handleFileSelect(event.target.files)
                   }
                 />
               </div>
             ) : (
-              <label className="block">
-                <span className="sr-only">Image URL</span>
-                <input
+              <div className="space-y-2">
+                <label htmlFor="admin-product-image-url" className="sr-only">
+                  Paste image URLs, one per line
+                </label>
+                <textarea
                   id="admin-product-image-url"
-                  type="text"
-                  inputMode="url"
-                  value={form.imageUrl}
-                  onChange={setField('imageUrl')}
-                  placeholder="https://... or /uploads/..."
+                  value={imageUrlDraft}
+                  onChange={(event) => setImageUrlDraft(event.target.value)}
+                  placeholder={'Paste image URLs, one per line\\nhttps://... or /uploads/...'}
+                  rows={3}
                   className={inputClass}
                 />
-              </label>
+                <button
+                  type="button"
+                  onClick={addImageUrls}
+                  disabled={imageEntries.length >= MAX_PRODUCT_IMAGES}
+                  className="rounded-md border border-orange-300 px-3 py-1.5 text-sm font-medium text-orange-700 disabled:opacity-50"
+                >
+                  Add image URLs
+                </button>
+              </div>
             )}
-            {imageSource === 'url' && previewUrl && !imagePreviewError && (
-              <img
-                src={previewUrl}
-                alt="Product image preview"
-                onError={() => setImagePreviewError(true)}
-                className="h-40 w-full rounded-md bg-gray-50 object-contain"
-              />
-            )}
-            {imageSource === 'url' && imagePreviewError && (
-              <p className="text-sm text-gray-500">Image preview unavailable</p>
+            {imageEntries.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+                {imageEntries.map((image, index) => {
+                  const src = image.file
+                    ? image.previewUrl
+                    : resolveMediaUrl(image.url, '')
+                  const isPrimary = image.id === primaryImageId
+                  return (
+                    <div
+                      key={image.id}
+                      className={`relative rounded-md border p-2 ${
+                        isPrimary ? 'border-orange-500 ring-1 ring-orange-400' : 'border-gray-200'
+                      }`}
+                    >
+                      <img
+                        src={src}
+                        alt={`Product image ${index + 1}`}
+                        className="h-24 w-full rounded bg-gray-50 object-contain"
+                      />
+                      {isPrimary && (
+                        <span className="absolute left-2 top-2 rounded bg-orange-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          Primary
+                        </span>
+                      )}
+                      <div className="mt-2 flex items-center justify-between gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setPrimary(image.id)}
+                          disabled={isPrimary}
+                          className="text-xs font-medium text-orange-700 disabled:cursor-default disabled:opacity-50"
+                        >
+                          {isPrimary ? 'Main image' : 'Set primary'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeImage(image.id)}
+                          aria-label={`Remove image ${index + 1}`}
+                          className="text-xs text-red-600 hover:text-red-700"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">No product images added.</p>
             )}
           </section>
           <label className="sr-only" htmlFor="admin-product-description">Description</label>

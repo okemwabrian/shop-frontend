@@ -2,11 +2,23 @@ import api from './client.js'
 
 const data = (response) => response.data
 
+function productRequestConfig(body) {
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
+  return {
+    headers: {
+      'Content-Type': isFormData ? undefined : 'application/json',
+    },
+  }
+}
+
 export const createProduct = (body) =>
-  api.post('/api/products', body).then(data)
+  api.post('/api/admin/products', body, productRequestConfig(body)).then(data)
 export const updateProduct = (id, body) =>
-  api.put(`/api/products/${id}`, body).then(data)
-export const deleteProduct = (id) => api.delete(`/api/products/${id}`).then(data)
+  api
+    .put(`/api/admin/products/${id}`, body, productRequestConfig(body))
+    .then(data)
+export const deleteProduct = (id) =>
+  api.delete(`/api/admin/products/${id}`).then(data)
 
 export const createCategory = (body) =>
   api.post('/api/categories', body).then(data)

@@ -180,7 +180,7 @@ export default function AdminProducts() {
       .forEach((image) => formData.append('imageUrls', image.url))
     formData.append('primaryImageIndex', String(primaryIndex))
     imageEntries
-      .filter((image) => image.file)
+      .filter((image) => image.file && image.id !== primaryImage?.id)
       .forEach((image) => formData.append('images', image.file))
     if (primaryImage?.file) {
       formData.append('image', primaryImage.file)
@@ -471,7 +471,7 @@ export default function AdminProducts() {
                   id="admin-product-image-url"
                   value={imageUrlDraft}
                   onChange={(event) => setImageUrlDraft(event.target.value)}
-                  placeholder={'Paste image URLs, one per line\\nhttps://... or /uploads/...'}
+                  placeholder={'Paste image URLs, one per line\nhttps://... or /uploads/...'}
                   rows={3}
                   className={inputClass}
                 />

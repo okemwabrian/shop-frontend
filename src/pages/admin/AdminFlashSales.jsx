@@ -398,10 +398,14 @@ export default function AdminFlashSales() {
 
   function setField(key) {
     return (event) => {
-      const value =
+      const rawValue =
         event.target.type === 'checkbox'
           ? event.target.checked
           : event.target.value
+      const value =
+        key === 'discountPercent' && rawValue !== ''
+          ? String(Number(rawValue))
+          : rawValue
       if (key === 'productId' && value) {
         const product = productOptions.find(
           (entry) => String(entry.id) === String(value),

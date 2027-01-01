@@ -5,6 +5,7 @@ import FlashSaleCard from './FlashSaleCard.jsx'
 export default function FlashSaleSection() {
   const [sales, setSales] = useState([])
   const [loaded, setLoaded] = useState(false)
+  const [marqueePaused, setMarqueePaused] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -51,21 +52,56 @@ export default function FlashSaleSection() {
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600" />
+        <div className="flex items-center gap-2">
+          {sales.length > 1 && (
+            <button
+              type="button"
+              aria-controls="flash-sale-marquee-track"
+              aria-label={
+                marqueePaused
+                  ? 'Resume flash sale marquee'
+                  : 'Pause flash sale marquee'
+              }
+              aria-pressed={marqueePaused}
+              onClick={() => setMarqueePaused((paused) => !paused)}
+              className="flash-sale-marquee-control rounded-full border border-orange-200 bg-white/80 px-3 py-1 text-xs font-semibold text-orange-700 transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            >
+              {marqueePaused ? 'Play' : 'Pause'}
+            </button>
+          )}
+          <span className="inline-flex items-center gap-2 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600" />
+            </span>
+            {sales.length} {sales.length === 1 ? 'deal' : 'deals'} live
           </span>
-          {sales.length} {sales.length === 1 ? 'deal' : 'deals'} live
-        </span>
+        </div>
       </div>
 
-      <div className="flash-sale-track -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-        {sales.map((sale) => (
-          <div key={sale.id} className="w-72 shrink-0 snap-start sm:w-auto">
-            <FlashSaleCard sale={sale} />
-          </div>
-        ))}
+      <div className="flash-sale-marquee">
+        <div
+          id="flash-sale-marquee-track"
+          className={`flash-sale-marquee-track ${sales.length < 2 ? 'is-static' : ''} ${marqueePaused ? 'is-paused' : ''}`}
+          style={{
+            '--flash-sale-marquee-duration': `${Math.max(18, sales.length * 5.5)}s`,
+          }}
+        >
+          {(sales.length > 1 ? [0, 1] : [0]).map((copy) => (
+            <div
+              key={copy}
+              className="flash-sale-marquee-group"
+              aria-hidden={copy === 1}
+              inert={copy === 1}
+            >
+              {sales.map((sale) => (
+                <div key={sale.id} className="w-72 shrink-0">
+                  <FlashSaleCard sale={sale} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

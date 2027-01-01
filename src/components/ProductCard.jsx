@@ -62,7 +62,7 @@ export default function ProductCard({ product }) {
   }
 
   return (
-    <div className={`${cardClass} ${sale ? 'sale-card-pulse' : ''}`}>
+    <div className={cardClass}>
       <div className="relative">
         <Link to={`/products/${product.id}`} className="block">
           <div className="relative">

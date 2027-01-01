@@ -145,21 +145,6 @@
   pointer-events: none;
 }
 
-.sale-card-pulse {
-  animation: deal-card-glow 2.8s ease-in-out infinite;
-}
-
-@keyframes deal-card-glow {
-  0%, 100% {
-    border-color: #fed7aa;
-    box-shadow: 0 3px 14px -12px rgba(234, 88, 12, 0.4);
-  }
-  50% {
-    border-color: #fb923c;
-    box-shadow: 0 8px 22px -15px rgba(234, 88, 12, 0.75);
-  }
-}
-
 .site-header {
   transition: background-color 180ms ease, border-color 180ms ease;
 }
@@ -174,59 +159,46 @@
   padding: 0.2rem 0.4rem;
 }
 
-.product-marquee {
+.flash-sale-marquee {
   position: relative;
   overflow: hidden;
-  margin-inline: -1rem;
-  padding: 0.75rem 1rem 1rem;
+  margin-inline: -1.25rem;
+  padding: 0.75rem 1.25rem 1rem;
 }
 
-.product-marquee::before,
-.product-marquee::after {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0.75rem;
-  width: 1.25rem;
-  content: "";
-  pointer-events: none;
-}
-
-.product-marquee::before {
-  left: 0;
-  background: linear-gradient(to right, #fff, transparent);
-}
-
-.product-marquee::after {
-  right: 0;
-  background: linear-gradient(to left, #fff, transparent);
-}
-
-.product-marquee-track {
+.flash-sale-marquee-track {
   display: flex;
   width: max-content;
-  animation: product-marquee-scroll 42s linear infinite;
+  animation: flash-sale-marquee-scroll var(--flash-sale-marquee-duration, 42s) linear infinite;
 }
 
-.product-marquee-group {
+.flash-sale-marquee-track.is-static {
+  animation: none;
+}
+
+.flash-sale-marquee-group {
   display: flex;
   flex: none;
   gap: 1rem;
   padding-right: 1rem;
 }
 
-.product-marquee:hover .product-marquee-track,
-.product-marquee:focus-within .product-marquee-track {
+.flash-sale-marquee:hover .flash-sale-marquee-track,
+.flash-sale-marquee:focus-within .flash-sale-marquee-track,
+.flash-sale-marquee-track.is-paused {
   animation-play-state: paused;
 }
 
-.product-marquee.is-paused .product-marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes product-marquee-scroll {
+@keyframes flash-sale-marquee-scroll {
   to {
     transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 40rem) {
+  .flash-sale-marquee {
+    margin-inline: -1.5rem;
+    padding-inline: 1.5rem;
   }
 }
 
@@ -391,14 +363,6 @@ html[data-theme="dark"] .flash-sale-section {
   background: linear-gradient(135deg, #211a18 0%, #151e2e 52%, #24181f 100%);
 }
 
-html[data-theme="dark"] .product-marquee::before {
-  background: linear-gradient(to right, #0b1220, transparent);
-}
-
-html[data-theme="dark"] .product-marquee::after {
-  background: linear-gradient(to left, #0b1220, transparent);
-}
-
 html[data-theme="dark"] .home-hero {
   background: linear-gradient(112deg, #9a3412 0%, #c2410c 56%, #b45309 100%);
 }
@@ -416,6 +380,10 @@ html[data-theme="dark"] .admin-sidebar {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .flash-sale-marquee-control {
+    display: none;
+  }
+
   .flash-badge-blink-red,
   .flash-card-blink-red,
   .flash-badge-pulse-orange,
@@ -424,16 +392,15 @@ html[data-theme="dark"] .admin-sidebar {
   .flash-card-glow-gold,
   .flash-shimmer-sweep,
   .flash-bolt-bounce,
-  .sale-card-pulse,
   .animate-ping {
     animation: none;
   }
 
-  .product-marquee {
+  .flash-sale-marquee {
     overflow-x: auto;
   }
 
-  .product-marquee-track {
+  .flash-sale-marquee-track {
     animation: none;
   }
 }

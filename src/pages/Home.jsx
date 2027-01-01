@@ -13,7 +13,6 @@ export default function Home() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [marqueePaused, setMarqueePaused] = useState(false)
   const promoProducts = products.filter((product) => product.stock !== 0).slice(0, 8)
 
   useEffect(() => {
@@ -111,46 +110,19 @@ export default function Home() {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-bold">Deals and picks for you</h2>
-          <div className="flex items-center gap-3">
-            {promoProducts.length > 0 && (
-              <button
-                type="button"
-                aria-controls="home-deals-track"
-                aria-label={
-                  marqueePaused ? 'Resume moving deals' : 'Pause moving deals'
-                }
-                aria-pressed={marqueePaused}
-                onClick={() => setMarqueePaused((paused) => !paused)}
-                className="text-sm font-semibold text-orange-600 hover:text-orange-700"
-              >
-                {marqueePaused ? 'Play' : 'Pause'}
-              </button>
-            )}
-            <Link to="/products" className="text-sm text-orange-600">
-              See all deals
-            </Link>
-          </div>
+          <Link to="/products" className="text-sm text-orange-600">
+            See all deals
+          </Link>
         </div>
         {promoProducts.length === 0 ? (
           <p className="text-gray-500">New deals are coming soon.</p>
         ) : (
-          <div className={`product-marquee ${marqueePaused ? 'is-paused' : ''}`}>
-            <div id="home-deals-track" className="product-marquee-track">
-              {[0, 1].map((copy) => (
-                <div
-                  key={copy}
-                  className="product-marquee-group"
-                  aria-hidden={copy === 1}
-                  inert={copy === 1}
-                >
-                  {promoProducts.map((product) => (
-                    <div key={product.id} className="w-56 shrink-0 sm:w-64">
-                      <ProductCard product={product} />
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
+          <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
+            {promoProducts.map((product) => (
+              <div key={product.id} className="w-56 shrink-0 snap-start sm:w-64">
+                <ProductCard product={product} />
+              </div>
+            ))}
           </div>
         )}
       </section>
